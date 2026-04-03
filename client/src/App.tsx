@@ -15,6 +15,10 @@ import TaxSummary from "@/pages/TaxSummary";
 import DebtSnowball from "@/pages/DebtSnowball";
 import NetWorth from "@/pages/NetWorth";
 import Profile from "@/pages/Profile";
+import BudgetVsActual from "@/pages/BudgetVsActual";
+import CollegePlanner from "@/pages/CollegePlanner";
+import DebtPayoffTimeline from "@/pages/DebtPayoffTimeline";
+import PdfExport from "@/pages/PdfExport";
 import NotFound from "@/pages/not-found";
 
 export default function App() {
@@ -38,6 +42,10 @@ export default function App() {
               <Route path="/snowball" component={DebtSnowball} />
               <Route path="/net-worth" component={NetWorth} />
               <Route path="/profile" component={Profile} />
+              <Route path="/budget" component={BudgetVsActual} />
+              <Route path="/college" component={CollegePlanner} />
+              <Route path="/timeline" component={DebtPayoffTimeline} />
+              <Route path="/export" component={PdfExport} />
               <Route component={NotFound} />
             </Switch>
           </main>

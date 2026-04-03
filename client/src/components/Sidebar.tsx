@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, PlusCircle, CalendarDays, BarChart3, TrendingUp, BookOpen, Receipt, CreditCard, PieChart, Settings, ChevronRight } from "lucide-react";
+import { LayoutDashboard, PlusCircle, CalendarDays, BarChart3, TrendingUp, BookOpen, Receipt, CreditCard, PieChart, Settings, ChevronRight, Target, GraduationCap, FileDown, Clock } from "lucide-react";
 
 const navItems = [
   { href: "/", icon: LayoutDashboard, label: "Situation Desk", group: "COMMAND" },
@@ -10,7 +10,11 @@ const navItems = [
   { href: "/mom", icon: BarChart3, label: "Month-Over-Month", group: "REPORTS" },
   { href: "/ytd", icon: TrendingUp, label: "Year to Date", group: "REPORTS" },
   { href: "/year-end", icon: BookOpen, label: "Year-End Review", group: "REPORTS" },
+  { href: "/budget", icon: Target, label: "Budget vs Actual", group: "REPORTS" },
   { href: "/tax", icon: Receipt, label: "Tax Summary", group: "TAX" },
+  { href: "/college", icon: GraduationCap, label: "College Planner", group: "TAX" },
+  { href: "/timeline", icon: Clock, label: "Debt Payoff Timeline", group: "COMMAND" },
+  { href: "/export", icon: FileDown, label: "PDF Export", group: "SETTINGS" },
   { href: "/profile", icon: Settings, label: "Household Profile", group: "SETTINGS" },
 ];
 
