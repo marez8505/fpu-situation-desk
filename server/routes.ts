@@ -2,7 +2,42 @@ import type { Express } from "express";
 import { createServer } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertHouseholdProfileSchema, insertCashAccountSchema, insertAssetSchema, insertDebtSchema, insertMonthlyEntrySchema, insertDebtPaymentSchema, insertBudgetSchema } from "@shared/schema";
+import { v4 as uuidv4 } from "uuid";
+import { insertHouseholdProfileSchema, insertCashAccountSchema, insertAssetSchema, insertDebtSchema, insertMonthlyEntrySchema, insertDebtPaymentSchema, insertBudgetSchema, InsertMonthlyEntry } from "@shared/schema";
+
+// Helper: expand a recurring entry into individual monthly entries
+function expandRecurring(base: InsertMonthlyEntry): InsertMonthlyEntry[] {
+  if (!base.isRecurring || !base.recurringFrequency || !base.transactionDate) return [base];
+
+  const groupId = uuidv4();
+  const startDate = new Date(base.transactionDate);
+  const endDate = base.recurringEndDate ? new Date(base.recurringEndDate) : new Date(startDate.getFullYear() + 2, startDate.getMonth(), startDate.getDate());
+
+  const entries: InsertMonthlyEntry[] = [];
+  let current = new Date(startDate);
+
+  while (current <= endDate) {
+    const txDate = current.toISOString().slice(0, 10);
+    entries.push({
+      ...base,
+      transactionDate: txDate,
+      year: current.getFullYear(),
+      month: current.getMonth() + 1,
+      recurringGroupId: groupId,
+    });
+
+    // Advance by frequency
+    switch (base.recurringFrequency) {
+      case "weekly":     current.setDate(current.getDate() + 7); break;
+      case "biweekly":   current.setDate(current.getDate() + 14); break;
+      case "monthly":    current.setMonth(current.getMonth() + 1); break;
+      case "quarterly":  current.setMonth(current.getMonth() + 3); break;
+      case "annual":     current.setFullYear(current.getFullYear() + 1); break;
+      default:           current = new Date(endDate.getTime() + 1); // stop
+    }
+  }
+  return entries;
+}
 
 export function registerRoutes(httpServer: ReturnType<typeof createServer>, app: Express) {
   // ── Profile ────────────────────────────────────────────────────────────────
@@ -116,10 +151,22 @@ export function registerRoutes(httpServer: ReturnType<typeof createServer>, app:
   app.post("/api/entries", (req, res) => {
     try {
       const data = insertMonthlyEntrySchema.parse(req.body);
+      // If recurring, expand into multiple entries across months
+      if (data.isRecurring && data.recurringFrequency) {
+        const entries = expandRecurring(data);
+        const created = entries.map(e => storage.createMonthlyEntry(e));
+        return res.json(created);
+      }
       res.json(storage.createMonthlyEntry(data));
     } catch (e: any) {
       res.status(400).json({ error: e.message });
     }
+  });
+
+  // Delete all entries in a recurring series
+  app.delete("/api/entries/recurring/:groupId", (req, res) => {
+    storage.deleteRecurringGroup(req.params.groupId);
+    res.json({ success: true });
   });
 
   app.put("/api/entries/:id", (req, res) => {

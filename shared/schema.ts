@@ -81,6 +81,13 @@ export const monthlyEntries = sqliteTable("monthly_entries", {
   isEnvelope: integer("is_envelope", { mode: "boolean" }).notNull().default(false), // FPU envelope tracking
   envelopeName: text("envelope_name").notNull().default(""),
   notes: text("notes").notNull().default(""),
+  // New: exact transaction date (YYYY-MM-DD). Year/month are derived from this.
+  transactionDate: text("transaction_date").notNull().default(""),
+  // New: recurring entry fields
+  isRecurring: integer("is_recurring", { mode: "boolean" }).notNull().default(false),
+  recurringFrequency: text("recurring_frequency").notNull().default(""), // monthly|biweekly|weekly|quarterly|annual
+  recurringEndDate: text("recurring_end_date").notNull().default(""), // YYYY-MM-DD or empty = no end
+  recurringGroupId: text("recurring_group_id").notNull().default(""), // UUID shared by all entries in a series
 });
 export const insertMonthlyEntrySchema = createInsertSchema(monthlyEntries).omit({ id: true });
 export type InsertMonthlyEntry = z.infer<typeof insertMonthlyEntrySchema>;

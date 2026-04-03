@@ -68,7 +68,12 @@ sqlite.exec(`
     tax_category TEXT NOT NULL DEFAULT '',
     is_envelope INTEGER NOT NULL DEFAULT 0,
     envelope_name TEXT NOT NULL DEFAULT '',
-    notes TEXT NOT NULL DEFAULT ''
+    notes TEXT NOT NULL DEFAULT '',
+    transaction_date TEXT NOT NULL DEFAULT '',
+    is_recurring INTEGER NOT NULL DEFAULT 0,
+    recurring_frequency TEXT NOT NULL DEFAULT '',
+    recurring_end_date TEXT NOT NULL DEFAULT '',
+    recurring_group_id TEXT NOT NULL DEFAULT ''
   );
 
   CREATE TABLE IF NOT EXISTS debt_payments (
@@ -90,6 +95,18 @@ sqlite.exec(`
     budgeted_amount REAL NOT NULL DEFAULT 0
   );
 `);
+
+// Migrate existing databases — add new columns if they don't exist yet
+const migrateColumns = [
+  `ALTER TABLE monthly_entries ADD COLUMN transaction_date TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE monthly_entries ADD COLUMN is_recurring INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE monthly_entries ADD COLUMN recurring_frequency TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE monthly_entries ADD COLUMN recurring_end_date TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE monthly_entries ADD COLUMN recurring_group_id TEXT NOT NULL DEFAULT ''`,
+];
+for (const sql of migrateColumns) {
+  try { sqlite.exec(sql); } catch (_) { /* column already exists */ }
+}
 
 // Seed default profile if empty
 const existing = db.select().from(schema.householdProfile).get();
@@ -137,6 +154,7 @@ export interface IStorage {
   createMonthlyEntry(data: schema.InsertMonthlyEntry): schema.MonthlyEntry;
   updateMonthlyEntry(id: number, data: Partial<schema.InsertMonthlyEntry>): schema.MonthlyEntry | undefined;
   deleteMonthlyEntry(id: number): void;
+  deleteRecurringGroup(groupId: string): void;
 
   // Debt Payments
   getDebtPayments(debtId?: number): schema.DebtPayment[];
@@ -247,6 +265,12 @@ export class SqliteStorage implements IStorage {
 
   deleteMonthlyEntry(id: number) {
     db.delete(schema.monthlyEntries).where(eq(schema.monthlyEntries.id, id)).run();
+  }
+
+  deleteRecurringGroup(groupId: string) {
+    db.delete(schema.monthlyEntries)
+      .where(eq(schema.monthlyEntries.recurringGroupId, groupId))
+      .run();
   }
 
   getDebtPayments(debtId?: number) {
