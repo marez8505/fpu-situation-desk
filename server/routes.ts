@@ -71,9 +71,14 @@ export function registerRoutes(httpServer: ReturnType<typeof createServer>, app:
   });
 
   app.put("/api/cash-accounts/:id", (req, res) => {
-    const id = parseInt(req.params.id);
-    const result = storage.updateCashAccount(id, req.body);
-    result ? res.json(result) : res.status(404).json({ error: "Not found" });
+    try {
+      const id = parseInt(req.params.id);
+      const data = insertCashAccountSchema.partial().parse(req.body);
+      const result = storage.updateCashAccount(id, data);
+      result ? res.json(result) : res.status(404).json({ error: "Not found" });
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
   });
 
   app.delete("/api/cash-accounts/:id", (req, res) => {
@@ -96,8 +101,14 @@ export function registerRoutes(httpServer: ReturnType<typeof createServer>, app:
   });
 
   app.put("/api/assets/:id", (req, res) => {
-    const result = storage.updateAsset(parseInt(req.params.id), req.body);
-    result ? res.json(result) : res.status(404).json({ error: "Not found" });
+    try {
+      const id = parseInt(req.params.id);
+      const data = insertAssetSchema.partial().parse(req.body);
+      const result = storage.updateAsset(id, data);
+      result ? res.json(result) : res.status(404).json({ error: "Not found" });
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
   });
 
   app.delete("/api/assets/:id", (req, res) => {
@@ -120,8 +131,14 @@ export function registerRoutes(httpServer: ReturnType<typeof createServer>, app:
   });
 
   app.put("/api/debts/:id", (req, res) => {
-    const result = storage.updateDebt(parseInt(req.params.id), req.body);
-    result ? res.json(result) : res.status(404).json({ error: "Not found" });
+    try {
+      const id = parseInt(req.params.id);
+      const data = insertDebtSchema.partial().parse(req.body);
+      const result = storage.updateDebt(id, data);
+      result ? res.json(result) : res.status(404).json({ error: "Not found" });
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
   });
 
   app.delete("/api/debts/:id", (req, res) => {
@@ -170,8 +187,14 @@ export function registerRoutes(httpServer: ReturnType<typeof createServer>, app:
   });
 
   app.put("/api/entries/:id", (req, res) => {
-    const result = storage.updateMonthlyEntry(parseInt(req.params.id), req.body);
-    result ? res.json(result) : res.status(404).json({ error: "Not found" });
+    try {
+      const id = parseInt(req.params.id);
+      const data = insertMonthlyEntrySchema.partial().parse(req.body);
+      const result = storage.updateMonthlyEntry(id, data);
+      result ? res.json(result) : res.status(404).json({ error: "Not found" });
+    } catch (e: any) {
+      res.status(400).json({ error: e.message });
+    }
   });
 
   app.delete("/api/entries/:id", (req, res) => {
